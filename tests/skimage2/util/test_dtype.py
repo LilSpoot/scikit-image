@@ -223,9 +223,12 @@ def test_subclass_conversion():
 
 def test_int_to_float():
     """Check Normalization when casting img_as_float from int types to float"""
+    # 64-bit integers are not supported: values are preserved as-is
+    # (with a warning) rather than scaled by their full dtype range.
     int_list = np.arange(9, dtype=np.int64)
-    converted = img_as_float(int_list)
-    assert np.allclose(converted, int_list * 1e-19, atol=0.0, rtol=0.1)
+    with expected_warnings(['64-bit integers']):
+        converted = img_as_float(int_list)
+    assert_equal(converted, int_list.astype(np.float64))
 
     ii32 = np.iinfo(np.int32)
     ii_list = np.array([ii32.min, ii32.max], dtype=np.int32)
