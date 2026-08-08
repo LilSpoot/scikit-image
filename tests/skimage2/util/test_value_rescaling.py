@@ -108,6 +108,7 @@ class TestPrescaleValueRange:
         assert result.dtype == dtype
         np.testing.assert_equal(result, image)
 
+    @pytest.mark.filterwarnings("ignore:Converting.*not supported for 64-bit integers")
     @pytest.mark.parametrize("dtype", TestRescaleMinmax.all_dtypes)
     def test_mode_legacy(self, dtype):
         dtype_min, dtype_max = numeric_dtype_min_max(dtype)

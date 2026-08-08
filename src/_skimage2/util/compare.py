@@ -35,7 +35,7 @@ def compare_images(image0, image1, *, method='diff', n_tiles=(8, 8)):
 
     Parameters
     ----------
-    image0, image1 : ndarray, shape (M, N)
+    image0, image1 : array_like, shape (M, N)
         Images to process, must be of the same shape.
 
         .. versionchanged:: 0.24
@@ -64,6 +64,9 @@ def compare_images(image0, image1, *, method='diff', n_tiles=(8, 8)):
     alternatively the first and the second image. Note that images must be
     2-dimensional to be compared with the checkerboard method.
     """
+
+    image0 = np.asarray(image0)
+    image1 = np.asarray(image1)
 
     if image1.shape != image0.shape:
         raise ValueError('Images must have the same shape.')
