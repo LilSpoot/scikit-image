@@ -346,6 +346,20 @@ def _convert(image, dtype, force_copy=False, uniform=False):
             itemsize_in, dtype_out, np.float32, np.float64
         )
 
+        if itemsize_in == 8:
+            # 64-bit integers are not supported: scaling by their full
+            # range collapses ordinary small values (e.g. 1) down to
+            # numbers indistinguishable from zero (~1e-19 for int64).
+            # Preserve the values instead of scaling them.
+            warn(
+                f'Converting {dtypeobj_in} to floating point '
+                f'({dtypeobj_out}) is not supported for 64-bit integers; '
+                'the value is preserved as-is rather than scaled to the '
+                'usual [-1, 1] range.',
+                stacklevel=3,
+            )
+            return image.astype(dtype_out)
+
         if kind_in == 'u':
             # using np.divide or np.multiply doesn't copy the data
             # until the computation time
@@ -445,6 +459,9 @@ def img_as_float32(image, force_copy=False):
     converting from unsigned or signed datatypes, respectively.
     If the input image has a float type, intensity values are not modified
     and can be outside the ranges [0.0, 1.0] or [-1.0, 1.0].
+    64-bit integer input (``int64``/``uint64``) is not supported by this
+    scaling: values are preserved as-is, with a warning, rather than
+    scaled to either range.
 
     """
     return _convert(image, np.float32, force_copy)
@@ -471,6 +488,9 @@ def img_as_float64(image, force_copy=False):
     converting from unsigned or signed datatypes, respectively.
     If the input image has a float type, intensity values are not modified
     and can be outside the ranges [0.0, 1.0] or [-1.0, 1.0].
+    64-bit integer input (``int64``/``uint64``) is not supported by this
+    scaling: values are preserved as-is, with a warning, rather than
+    scaled to either range.
 
     """
     return _convert(image, np.float64, force_copy)
@@ -500,6 +520,9 @@ def img_as_float(image, force_copy=False):
     converting from unsigned or signed datatypes, respectively.
     If the input image has a float type, intensity values are not modified
     and can be outside the ranges [0.0, 1.0] or [-1.0, 1.0].
+    64-bit integer input (``int64``/``uint64``) is not supported by this
+    scaling: values are preserved as-is, with a warning, rather than
+    scaled to either range.
 
     """
     return _convert(image, np.floating, force_copy)
