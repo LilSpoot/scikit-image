@@ -2,6 +2,25 @@ import numpy as np
 import pytest
 
 from skimage.util.compare import compare_images
+from _skimage2._shared._warnings import expected_warnings
+
+
+def test_compare_images_int64_matches_float():
+    # Regression test for #7331: integer matrices used to be scaled by
+    # their full dtype range before comparison, so float ones vs. int64
+    # ones reported a large false difference instead of zero.
+    mat_float = np.ones((2, 2), dtype=np.float64)
+    mat_int = np.ones((2, 2), dtype=np.int64)
+    with expected_warnings(['64-bit integers']):
+        result = compare_images(mat_float, mat_int, method='diff')
+    np.testing.assert_array_equal(result, np.zeros((2, 2)))
+
+
+def test_compare_images_array_like():
+    list0 = [[1.0, 1.0], [1.0, 1.0]]
+    list1 = [[1.0, 1.0], [1.0, 1.0]]
+    result = compare_images(list0, list1, method='diff')
+    np.testing.assert_array_equal(result, np.zeros((2, 2)))
 
 
 def test_compare_images_ValueError_shape():
