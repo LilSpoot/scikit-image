@@ -223,9 +223,12 @@ def test_subclass_conversion():
 
 def test_int_to_float():
     """Check Normalization when casting img_as_float from int types to float"""
+    # 64-bit integers are not supported: values are preserved as-is
+    # (with a warning) rather than scaled by their full dtype range.
     int_list = np.arange(9, dtype=np.int64)
-    converted = img_as_float(int_list)
-    assert np.allclose(converted, int_list * 1e-19, atol=0.0, rtol=0.1)
+    with expected_warnings(['64-bit integers']):
+        converted = img_as_float(int_list)
+    assert_equal(converted, int_list.astype(np.float64))
 
     ii32 = np.iinfo(np.int32)
     ii_list = np.array([ii32.min, ii32.max], dtype=np.int32)
@@ -233,6 +236,23 @@ def test_int_to_float():
 
     assert_equal(floats.max(), 1)
     assert_equal(floats.min(), -1)
+
+
+@parametrize("dtype", [np.int64, np.uint64])
+def test_64bit_int_to_float_preserves_requested_dtype(dtype):
+    """Regression test: img_as_float32/64 must return the dtype they
+    promise, not whatever internal dtype was used to hold the value.
+    Values must be preserved rather than scaled by the full dtype range.
+    """
+    int_array = np.array([1, 2, 3], dtype=dtype)
+    with expected_warnings(['64-bit integers']):
+        as_f32 = img_as_float32(int_array)
+    assert as_f32.dtype == np.float32
+    assert_equal(as_f32, int_array.astype(np.float32))
+    with expected_warnings(['64-bit integers']):
+        as_f64 = img_as_float64(int_array)
+    assert as_f64.dtype == np.float64
+    assert_equal(as_f64, int_array.astype(np.float64))
 
 
 def test_img_as_ubyte_supports_npulonglong():
