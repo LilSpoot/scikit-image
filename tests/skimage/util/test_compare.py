@@ -16,6 +16,20 @@ def test_compare_images_int64_matches_float():
     np.testing.assert_array_equal(result, np.zeros((2, 2)))
 
 
+def test_compare_images_issue_7331_list_repro():
+    # Exact reproduction from #7331: float lists vs bare integer lists
+    # through img_as_float32, then compare_images.
+    from skimage.util import img_as_float32
+
+    mat_a = img_as_float32([[1.0, 1.0], [1.0, 1.0]])
+    with expected_warnings(['64-bit integers']):
+        mat_b = img_as_float32([[1, 1], [1, 1]])
+    mat_c = compare_images(mat_a, mat_b, method='diff')
+    assert mat_a[0, 0] == 1.0
+    assert mat_b[0, 0] == 1.0
+    np.testing.assert_array_equal(mat_c, np.zeros((2, 2)))
+
+
 def test_compare_images_array_like():
     list0 = [[1.0, 1.0], [1.0, 1.0]]
     list1 = [[1.0, 1.0], [1.0, 1.0]]
